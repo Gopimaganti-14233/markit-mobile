@@ -19,10 +19,11 @@ class SyncService {
 
   async registerBackgroundSync() {
     try {
+      // Check if BackgroundFetch is available first
       const status = await BackgroundFetch.getStatusAsync();
 
       if (status !== BackgroundFetch.BackgroundFetchStatus.Available) {
-        console.log('Background fetch unavailable, skipping registration');
+        console.log('[Sync] Background fetch not available (likely Expo Go). Skipping registration.');
         return false;
       }
 
@@ -35,23 +36,34 @@ class SyncService {
           stopOnTerminate: false,
           startOnBoot: true,
         });
-        console.log('Background sync registered successfully');
+        console.log('[Sync] Background sync registered successfully');
+      } else {
+        console.log('[Sync] Background sync already registered');
       }
 
       return true;
     } catch (error) {
-      console.error('Error registering background sync:', error);
+      // Silently fail in Expo Go or when background fetch is unavailable
+      if (error.message?.includes('has not been configured') || 
+          error.message?.includes('Expo Go')) {
+        console.log('[Sync] Background fetch not supported in this environment (Expo Go)');
+      } else {
+        console.warn('[Sync] Could not register background sync:', error.message);
+      }
       return false;
     }
   }
 
   async unregisterBackgroundSync() {
     try {
-      await BackgroundFetch.unregisterTaskAsync(BACKGROUND_SYNC_TASK);
-      console.log('Background sync unregistered');
+      const isRegistered = await TaskManager.isTaskRegisteredAsync(BACKGROUND_SYNC_TASK);
+      if (isRegistered) {
+        await BackgroundFetch.unregisterTaskAsync(BACKGROUND_SYNC_TASK);
+        console.log('[Sync] Background sync unregistered');
+      }
       return true;
     } catch (error) {
-      console.error('Error unregistering background sync:', error);
+      console.warn('[Sync] Error unregistering background sync:', error.message);
       return false;
     }
   }
@@ -62,13 +74,13 @@ class SyncService {
     // Check network connectivity
     const networkState = await Network.getNetworkStateAsync();
     if (!networkState.isConnected || !networkState.isInternetReachable) {
-      console.log('No internet connection, skipping sync');
+      console.log('[Sync] No internet connection, skipping sync');
       return { success: false, error: 'No internet connection' };
     }
 
     // Check if authenticated
     if (!ApiService.isAuthenticated()) {
-      console.log('Not authenticated, skipping sync');
+      console.log('[Sync] Not authenticated, skipping sync');
       return { success: false, error: 'Not authenticated' };
     }
 
@@ -78,7 +90,7 @@ class SyncService {
       if (lastSync) {
         const hoursSinceSync = (Date.now() - lastSync.getTime()) / (1000 * 60 * 60);
         if (hoursSinceSync < 24) {
-          console.log(`Last sync was ${hoursSinceSync.toFixed(1)} hours ago, skipping`);
+          console.log(`[Sync] Last sync was ${hoursSinceSync.toFixed(1)} hours ago, skipping`);
           return { success: false, error: 'Sync not due yet' };
         }
       }
@@ -90,7 +102,7 @@ class SyncService {
 
   async performSync() {
     if (this.isSyncing) {
-      console.log('Sync already in progress');
+      console.log('[Sync] Sync already in progress');
       return { success: false, error: 'Sync in progress' };
     }
 
@@ -108,7 +120,7 @@ class SyncService {
     };
 
     try {
-      console.log('Starting sync operation...');
+      console.log('[Sync] Starting sync operation...');
 
       // Step 1: Upload unsynced data (40% of progress)
       await this.updateProgress(10, 'Checking unsynced data...');
@@ -131,10 +143,10 @@ class SyncService {
       await this.updateProgress(100, 'Sync complete!');
 
       result.success = true;
-      console.log('Sync completed successfully:', result);
+      console.log('[Sync] Sync completed successfully:', result);
 
     } catch (error) {
-      console.error('Sync error:', error);
+      console.error('[Sync] Sync error:', error);
       result.errors.push(error.message);
     } finally {
       this.isSyncing = false;
@@ -156,7 +168,7 @@ class SyncService {
       const unsyncedSessions = await DatabaseService.getUnsyncedSessions();
       const unsyncedRecords = await DatabaseService.getUnsyncedRecords();
 
-      console.log(`Found ${unsyncedSessions.length} unsynced sessions, ${unsyncedRecords.length} unsynced records`);
+      console.log(`[Sync] Found ${unsyncedSessions.length} unsynced sessions, ${unsyncedRecords.length} unsynced records`);
 
       if (unsyncedSessions.length === 0 && unsyncedRecords.length === 0) {
         return result;
@@ -180,11 +192,11 @@ class SyncService {
           result.records++;
         }
 
-        console.log(`Successfully synced ${result.sessions} sessions and ${result.records} records`);
+        console.log(`[Sync] Successfully synced ${result.sessions} sessions and ${result.records} records`);
       }
 
     } catch (error) {
-      console.error('Error uploading unsynced data:', error);
+      console.error('[Sync] Error uploading unsynced data:', error);
       throw error;
     }
 
@@ -210,7 +222,7 @@ class SyncService {
             ])
           );
         } catch (error) {
-          console.warn('QR code fetch skipped:', error.message || error);
+          console.warn('[Sync] QR code fetch skipped:', error.message || error);
         }
 
         // Save classes first to ensure student -> class mapping can resolve
@@ -230,11 +242,11 @@ class SyncService {
           result.students = enrichedStudents.length;
         }
 
-        console.log(`Downloaded ${result.students} students and ${result.classes} classes`);
+        console.log(`[Sync] Downloaded ${result.students} students and ${result.classes} classes`);
       }
 
     } catch (error) {
-      console.error('Error downloading fresh data:', error);
+      console.error('[Sync] Error downloading fresh data:', error);
       throw error;
     }
 
@@ -254,11 +266,11 @@ class SyncService {
         await DatabaseService.saveAnalyticsCache('class_wise', analyticsData.classWise, 24);
         await DatabaseService.saveAnalyticsCache('student_wise', analyticsData.studentWise, 24);
 
-        console.log('Analytics data cached successfully');
+        console.log('[Sync] Analytics data cached successfully');
       }
 
     } catch (error) {
-      console.error('Error downloading analytics:', error);
+      console.error('[Sync] Error downloading analytics:', error);
       // Don't throw - analytics failure shouldn't fail the entire sync
     }
   }
@@ -286,7 +298,7 @@ class SyncService {
       try {
         callback(data);
       } catch (error) {
-        console.error('Error in sync listener:', error);
+        console.error('[Sync] Error in sync listener:', error);
       }
     });
   }
@@ -315,22 +327,23 @@ class SyncService {
 }
 
 // Define the background task
+// Note: This will only work in development builds or production builds, not in Expo Go
 TaskManager.defineTask(BACKGROUND_SYNC_TASK, async () => {
   try {
-    console.log('Background sync task executing...');
+    console.log('[Sync] Background sync task executing...');
     
     const syncService = new SyncService();
     const result = await syncService.checkAndSync(false);
 
     if (result.success) {
-      console.log('Background sync successful');
+      console.log('[Sync] Background sync successful');
       return BackgroundFetch.BackgroundFetchResult.NewData;
     } else {
-      console.log('Background sync skipped or failed:', result.error);
+      console.log('[Sync] Background sync skipped or failed:', result.error);
       return BackgroundFetch.BackgroundFetchResult.NoData;
     }
   } catch (error) {
-    console.error('Background sync task error:', error);
+    console.error('[Sync] Background sync task error:', error);
     return BackgroundFetch.BackgroundFetchResult.Failed;
   }
 });

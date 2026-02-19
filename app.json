@@ -45,6 +45,8 @@
           "cameraPermission": "Allow MARKIT to access your camera to scan QR codes."
         }
       ],
+      "expo-task-manager",
+      "expo-background-fetch",
       "expo-router"
     ],
     "scheme": "markit",

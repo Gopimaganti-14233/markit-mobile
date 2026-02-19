@@ -14,7 +14,7 @@ export default function AdminTabsLayout() {
           backgroundColor: colors.surface,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          paddingBottom: 21,
+          paddingBottom: 24,
           paddingTop: 12,
           paddingHorizontal: 12,
         //   height: 68,

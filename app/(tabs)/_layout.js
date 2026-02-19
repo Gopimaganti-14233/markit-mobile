@@ -14,7 +14,7 @@ export default function TabsLayout() {
           backgroundColor: colors.surface,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          paddingBottom: 12,
+          paddingBottom: 24,
           paddingTop: 12,
           paddingHorizontal: 8,
           // height: 68,

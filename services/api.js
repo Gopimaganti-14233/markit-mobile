@@ -666,6 +666,10 @@ class ApiService {
     return this.request('GET', '/dashboard/stats');
   }
 
+  async getTeacherStats() {
+    return this.request('GET', '/dashboard/teacher-stats');
+  }
+
   async getTeachers() {
     return this.request('GET', '/users?role=teacher');
   }
