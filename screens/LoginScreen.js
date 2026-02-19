@@ -199,7 +199,7 @@ const LoginScreen = () => {
           {/* Offline Notice */}
           <View style={styles.offlineNotice}>
             <Text style={styles.offlineNoticeText}>
-              ℹ️ After login, you can mark attendance even without internet.
+              After login, you can mark attendance even without internet.
               Data will sync automatically when online.
             </Text>
           </View>

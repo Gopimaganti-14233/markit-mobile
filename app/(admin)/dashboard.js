@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Image } from 'react-native';
-import { Users, GraduationCap, School, AlertCircle } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Image, TouchableOpacity } from 'react-native';
+import { Users, GraduationCap, School, AlertCircle, Bell } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { colors, shadow } from '../../styles/theme';
 import ApiService from '../../services/api';
 import useStore from '../../store';
@@ -8,6 +9,7 @@ import useStore from '../../store';
 const MARKIT_LOGO = require('../../assets/logos/markit.png');
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const { user, school } = useStore();
   const [stats, setStats] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -43,12 +45,20 @@ export default function AdminDashboard() {
             <Text style={styles.name}>{user?.name || 'Principal'}</Text>
             <Text style={styles.role}>PRINCIPAL</Text>
           </View>
-          <View style={styles.logoSmall}>
-            <Image
-              source={MARKIT_LOGO}
-              style={styles.logoSmallImage}
-              resizeMode="contain"
-            />
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.notificationButton}
+              onPress={() => router.push('/(admin)/notifications')}
+            >
+              <Bell size={18} color={colors.primaryDark} />
+            </TouchableOpacity>
+            <View style={styles.logoSmall}>
+              <Image
+                source={MARKIT_LOGO}
+                style={styles.logoSmallImage}
+                resizeMode="contain"
+              />
+            </View>
           </View>
         </View>
 
@@ -129,6 +139,19 @@ const styles = StyleSheet.create({
   headerLeft: {
     flex: 1,
     paddingRight: 12,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  notificationButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   logoSmall: {
     width: 60,

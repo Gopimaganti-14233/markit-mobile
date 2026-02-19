@@ -31,6 +31,14 @@ export default function TeachersScreen() {
   const [selectedClasses, setSelectedClasses] = useState([]);
   const [selectedSubjects, setSelectedSubjects] = useState([]);
 
+  const getClassId = (cls) => cls?.classId || cls?._id || cls?.id;
+  const getSubjectId = (subject) => subject?.subjectId || subject?._id || subject?.id;
+
+  const normalizeIdList = (items, keyResolver) =>
+    (items || [])
+      .map((item) => (typeof item === 'string' ? item : keyResolver(item)))
+      .filter(Boolean);
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -100,8 +108,8 @@ export default function TeachersScreen() {
 
   const openAssignments = (teacher) => {
     setActiveTeacherId(teacher.userId);
-    setSelectedClasses(teacher.assignedClasses || []);
-    setSelectedSubjects(teacher.assignedSubjects || []);
+    setSelectedClasses(normalizeIdList(teacher.assignedClasses, getClassId));
+    setSelectedSubjects(normalizeIdList(teacher.assignedSubjects, getSubjectId));
   };
 
   const toggleItem = (list, value) => {
@@ -214,6 +222,30 @@ export default function TeachersScreen() {
               <Text style={styles.metaValue}>{teacher.assignedSubjects?.length || 0}</Text>
             </View>
 
+            <View style={styles.assignmentSummary}>
+              <Text style={styles.summaryLabel}>Assigned classes</Text>
+              <Text style={styles.summaryValue}>
+                {normalizeIdList(teacher.assignedClasses, getClassId)
+                  .map((classId) => {
+                    const cls = classes.find((item) => getClassId(item) === classId);
+                    return cls ? `${cls.name}${cls.section ? `-${cls.section}` : ''}` : classId;
+                  })
+                  .join(', ') || 'None'}
+              </Text>
+            </View>
+
+            <View style={styles.assignmentSummary}>
+              <Text style={styles.summaryLabel}>Assigned subjects</Text>
+              <Text style={styles.summaryValue}>
+                {normalizeIdList(teacher.assignedSubjects, getSubjectId)
+                  .map((subjectId) => {
+                    const subject = subjects.find((item) => getSubjectId(item) === subjectId);
+                    return subject ? subject.name : subjectId;
+                  })
+                  .join(', ') || 'None'}
+              </Text>
+            </View>
+
             <View style={styles.actionsRow}>
               <TouchableOpacity style={styles.secondaryButton} onPress={() => openAssignments(teacher)}>
                 <Text style={styles.secondaryButtonText}>Assign</Text>
@@ -234,15 +266,19 @@ export default function TeachersScreen() {
                 <View style={styles.chipRow}>
                   {classes.map((cls) => (
                     <TouchableOpacity
-                      key={cls.classId}
+                      key={getClassId(cls)}
                       style={[
                         styles.chip,
-                        selectedClasses.includes(cls.classId) && styles.chipSelected,
+                        selectedClasses.includes(getClassId(cls)) && styles.chipSelected,
                       ]}
-                      onPress={() => setSelectedClasses(toggleItem(selectedClasses, cls.classId))}
+                      onPress={() => setSelectedClasses(toggleItem(selectedClasses, getClassId(cls)))}
                     >
                       <Text
-                        style={selectedClasses.includes(cls.classId) ? styles.chipTextSelected : styles.chipText}
+                        style={
+                          selectedClasses.includes(getClassId(cls))
+                            ? styles.chipTextSelected
+                            : styles.chipText
+                        }
                       >
                         {cls.name}{cls.section ? `-${cls.section}` : ''}
                       </Text>
@@ -254,15 +290,19 @@ export default function TeachersScreen() {
                 <View style={styles.chipRow}>
                   {subjects.map((subject) => (
                     <TouchableOpacity
-                      key={subject.subjectId}
+                      key={getSubjectId(subject)}
                       style={[
                         styles.chip,
-                        selectedSubjects.includes(subject.subjectId) && styles.chipSelected,
+                        selectedSubjects.includes(getSubjectId(subject)) && styles.chipSelected,
                       ]}
-                      onPress={() => setSelectedSubjects(toggleItem(selectedSubjects, subject.subjectId))}
+                      onPress={() => setSelectedSubjects(toggleItem(selectedSubjects, getSubjectId(subject)))}
                     >
                       <Text
-                        style={selectedSubjects.includes(subject.subjectId) ? styles.chipTextSelected : styles.chipText}
+                        style={
+                          selectedSubjects.includes(getSubjectId(subject))
+                            ? styles.chipTextSelected
+                            : styles.chipText
+                        }
                       >
                         {subject.name}
                       </Text>
@@ -405,6 +445,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     backgroundColor: colors.primarySoft,
     marginRight: 8,
+  },
+  assignmentSummary: {
+    marginTop: 10,
+  },
+  summaryLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.text,
+    marginBottom: 2,
+  },
+  summaryValue: {
+    fontSize: 12,
+    color: colors.muted,
   },
   actionsRow: {
     flexDirection: 'row',

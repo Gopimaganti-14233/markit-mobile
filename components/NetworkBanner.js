@@ -66,6 +66,12 @@ const NetworkBanner = () => {
     return `Last sync: ${formatDistanceToNow(lastSyncTime, { addSuffix: true })}`;
   };
 
+  const shouldHideBanner = isOnline && !isSyncing && pendingSyncCount === 0;
+
+  if (shouldHideBanner) {
+    return null;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <Animated.View style={[styles.container, { height: bannerHeight, paddingTop: insets.top > 0 ? 4 : 8 }]}>

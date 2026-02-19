@@ -16,7 +16,6 @@
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to scan student QR codes for attendance marking.",
         "UIBackgroundModes": [
-          "fetch",
           "fetch"
         ]
       },
@@ -28,11 +27,6 @@
         "backgroundColor": "#222831"
       },
       "permissions": [
-        "CAMERA",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",

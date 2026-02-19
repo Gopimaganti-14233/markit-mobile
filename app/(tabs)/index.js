@@ -9,7 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Calendar, Users, TrendingUp, Clock } from 'lucide-react-native';
+import { Calendar, Users, TrendingUp, Clock, Bell } from 'lucide-react-native';
 import { colors, shadow } from '../../styles/theme';
 import useStore from '../../store';
 import DatabaseService from '../../services/database';
@@ -87,12 +87,20 @@ export default function HomeScreen() {
             <Text style={styles.greeting}>Welcome back,</Text>
             <Text style={styles.userName}>{user?.name || 'Teacher'}</Text>
           </View>
-          <View style={styles.logoSmall}>
-            <Image
-              source={MARKIT_LOGO}
-              style={styles.logoSmallImage}
-              resizeMode="contain"
-            />
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.notificationButton}
+              onPress={() => router.push('/notifications')}
+            >
+              <Bell size={18} color={colors.primaryDark} />
+            </TouchableOpacity>
+            <View style={styles.logoSmall}>
+              <Image
+                source={MARKIT_LOGO}
+                style={styles.logoSmallImage}
+                resizeMode="contain"
+              />
+            </View>
           </View>
         </View>
 
@@ -215,6 +223,19 @@ const styles = StyleSheet.create({
   headerLeft: {
     flex: 1,
     paddingRight: 12,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  notificationButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   logoSmall: {
     width: 56,

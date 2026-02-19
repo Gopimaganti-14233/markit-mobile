@@ -19,6 +19,13 @@ class SyncService {
 
   async registerBackgroundSync() {
     try {
+      const status = await BackgroundFetch.getStatusAsync();
+
+      if (status !== BackgroundFetch.BackgroundFetchStatus.Available) {
+        console.log('Background fetch unavailable, skipping registration');
+        return false;
+      }
+
       // Check if task is already registered
       const isRegistered = await TaskManager.isTaskRegisteredAsync(BACKGROUND_SYNC_TASK);
       

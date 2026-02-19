@@ -25,6 +25,7 @@ export default function Layout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="notifications/index" />
           <Stack.Screen name="(admin)" />
         </Stack>
       </SafeAreaView>

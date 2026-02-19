@@ -691,6 +691,45 @@ class ApiService {
     return this.request('GET', endpoint);
   }
 
+  async getNotifications(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const endpoint = query ? `/notifications?${query}` : '/notifications';
+    return this.request('GET', endpoint);
+  }
+
+  async markNotificationRead(notificationId) {
+    return this.request('PUT', `/notifications/${notificationId}/read`);
+  }
+
+  async markAllNotificationsRead() {
+    return this.request('PUT', '/notifications/read-all');
+  }
+
+  async createNotification(payload) {
+    return this.request('POST', '/notifications', payload);
+  }
+
+  async updateNotification(notificationId, payload) {
+    return this.request('PUT', `/notifications/${notificationId}`, payload);
+  }
+
+  async deleteNotification(notificationId) {
+    return this.request('DELETE', `/notifications/${notificationId}`);
+  }
+
+  // Announcement methods
+  async getAnnouncements() {
+    return this.request('GET', '/announcements');
+  }
+
+  async createAnnouncement(payload) {
+    return this.request('POST', '/announcements', payload);
+  }
+
+  async deleteAnnouncement(announcementId) {
+    return this.request('DELETE', `/announcements/${announcementId}`);
+  }
+
   async getStudentById(studentId) {
     return this.request('GET', `/students/${studentId}`);
   }
